@@ -90,8 +90,8 @@ renderAcc=function(){
  mk('cTrCh',{type:'doughnut',data:{labels:tr.map(g=>g.name),datasets:[{data:tr.map(g=>r2(g.t-g.a)),backgroundColor:tc,borderColor:'#fff',borderWidth:4}]},options:{maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom'}}}})};
 
 calcPrev=function(){
- const amt=+$('rAmt').value||0,priv=$('rAcct').value!=='academy',aEl=$('rAcAmt');aEl.disabled=priv;if(priv)aEl.value='';
- const aa=priv?0:(+aEl.value||0),a=acadCalc(amt,aa,amt),t=trById($('rTr').value);
+ const amt=+$('rAmt').value||0,aEl=$('rAcAmt');aEl.disabled=false;aEl.required=$('rAcct').value==='academy';$('acAmtL').textContent=$('acAmtL').textContent.replace(/ \*$| \(اختياري\)$/,'')+(aEl.required?' *':' (اختياري)');
+ const aa=+aEl.value||0,a=acadCalc(amt,aa,amt),t=trById($('rTr').value);
  $('prev').innerHTML=`<div class="sm"><span>المدفوع${$('rBill').value==='session'?' (من كل حصة)':''}</span><b>${money(amt)}</b></div><div class="sm"><span>ربح الأكاديمية</span><b>${money(a)}</b></div><div class="sm"><span>مستحق المدرب${t?' ('+esc(t.name)+')':''}</span><b>${money(amt-a)}</b></div>`};
 
 /* ---------- 3) مشتريات الكتب في ملف الطالب ---------- */

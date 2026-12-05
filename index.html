@@ -444,6 +444,7 @@ tr:hover .av,.stu:hover .av,.li:hover .av{transform:scale(1.1) rotate(-4deg)}
 <header class="top"><div><span id="todayL"></span></div><button class="bell" onclick="tab('due')" title="تنبيهات الدفع">🔔<i id="bellN"></i></button></header>
 
 <section id="s-home" class="sec on"><h1 class="pt">الرئيسية</h1>
+ <div class="acts" style="margin:0 0 14px"><button class="btn b-gold" onclick="hmDet('att')">📅 الحضور اليومي</button></div>
  <div class="kpis" id="hmK"></div>
  <div class="two"><div class="card"><h2>🔔 تنبيهات الدفع</h2><div id="hmAl"></div></div><div class="card"><h2>🏆 أفضل الطلاب هذا الشهر</h2><div id="hmTop"></div></div></div>
  <div class="two"><div class="card"><h2>📈 الإيرادات آخر 6 شهور</h2><div class="cv"><canvas id="hmRev"></canvas></div></div><div class="card"><h2>🏫 الطلاب حسب الأكاديمية</h2><div class="cv"><canvas id="hmAc"></canvas></div></div></div>
@@ -575,7 +576,7 @@ tr:hover .av,.stu:hover .av,.li:hover .av{transform:scale(1.1) rotate(-4deg)}
   <div><label>1) اختار المدرب</label><select id="bkTr" onchange="bkPrev()"></select></div>
   <div><label>2) نوع الحساب</label><select id="bkAcct" onchange="bkPrev()"><option value="academy">تبع الأكاديمية</option><option value="private">برايفت</option></select></div>
   <div><label>3) الاشتراك الشهري (ج)</label><input id="bkP" type="number" min="0" step="any" oninput="bkPrev()"></div>
-  <div id="bkSW"><label>4) حصة الأكاديمية (ج)</label><input id="bkS" type="number" min="0" step="any" oninput="bkPrev()"><div class="hint">الباقي بيروح للمدرب.</div></div>
+  <div id="bkSW"><label id="bkSL">4) حصة الأكاديمية (ج)</label><input id="bkS" type="number" min="0" step="any" oninput="bkPrev()"><div class="hint">الباقي بيروح للمدرب.</div></div>
  </div>
  <div class="prev" id="bkV" style="margin-top:14px"></div>
  <div class="acts"><button class="btn b-gold" onclick="bkApply()">✅ تطبيق</button><button class="btn b-out" onclick="bkClose()">إغلاق</button></div></div></div>
@@ -713,11 +714,11 @@ const attendedIn=(sid,ym)=>Object.keys(DB.att).some(k=>k.slice(0,7)===ym&&(DB.at
 function cleanAuto(ac,ym){const ids=new Set(DB.students.filter(s=>s.academy===ac).map(s=>s.id));
  DB.payments=DB.payments.filter(p=>!(p.auto&&ids.has(p.studentId)&&(p.kind||'month')==='month'&&p.date.slice(0,7)===ym&&!attendedIn(p.studentId,ym)));
  DB.dues=DB.dues.filter(d=>!(d.auto&&ids.has(d.studentId)&&d.ym===ym&&!attendedIn(d.studentId,ym)))}
-function mkPay(st,amt,date,note,kind,id,forYm){const t=trById(st.trainer),aa=st.acct==='academy'?acadAmtOf(st):0,base=kind==='month'?monthlyPriceOf(st):(st.sessionPrice||0);
+function mkPay(st,amt,date,note,kind,id,forYm){const t=trById(st.trainer),aa=acadAmtOf(st),base=kind==='month'?monthlyPriceOf(st):(st.sessionPrice||0);
  return{id:id||uid(),date,forYm:forYm||date.slice(0,7),studentId:st.id,name:st.name,acId:st.academy,acName:acName(st.academy),acct:st.acct,kind,amount:r2(amt),acad:acadCalc(amt,aa,base),acadAmt:aa,base,trId:t?t.id:'',trName:t?t.name:'',note:note||''}}
-function onBill(){const b=$('rBill').value;$('amtL').textContent=b==='month'?'الاشتراك الشهري *':'سعر الحصة المعتاد (اختياري)';$('rAmt').required=b==='month';$('acAmtL').textContent=b==='month'?'حصة الأكاديمية من الاشتراك (ج) *':'حصة الأكاديمية من كل حصة (ج) *';$('amtH').textContent=b==='month'?'بيتسجل لشهر الانضمام ويتجدد مع أول حضور في كل شهر':'بيظهر جاهز وقت الحضور';$('rPayW').style.display=(b==='month'&&!editing)?'':'none';if(editing){const s=stuById(editing);$('rAmt').value=b==='month'?(monthlyPriceOf(s)||''):(s.sessionPrice||'')}calcPrev()}
-function calcPrev(){const amt=+$('rAmt').value||0,priv=$('rAcct').value!=='academy',aEl=$('rAcAmt');aEl.disabled=priv;if(priv)aEl.value='';
- const aa=priv?0:(+aEl.value||0),a=acadCalc(amt,aa,amt),t=trById($('rTr').value);
+function onBill(){const b=$('rBill').value;$('amtL').textContent=b==='month'?'الاشتراك الشهري *':'سعر الحصة المعتاد (اختياري)';$('rAmt').required=b==='month';$('acAmtL').textContent=b==='month'?'حصة الأكاديمية من الاشتراك (ج)':'حصة الأكاديمية من كل حصة (ج)';$('amtH').textContent=b==='month'?'بيتسجل لشهر الانضمام ويتجدد مع أول حضور في كل شهر':'بيظهر جاهز وقت الحضور';$('rPayW').style.display=(b==='month'&&!editing)?'':'none';if(editing){const s=stuById(editing);$('rAmt').value=b==='month'?(monthlyPriceOf(s)||''):(s.sessionPrice||'')}calcPrev()}
+function calcPrev(){const amt=+$('rAmt').value||0,aEl=$('rAcAmt');aEl.disabled=false;aEl.required=$('rAcct').value==='academy';$('acAmtL').textContent=$('acAmtL').textContent.replace(/ \*$| \(اختياري\)$/,'')+(aEl.required?' *':' (اختياري)');
+ const aa=+aEl.value||0,a=acadCalc(amt,aa,amt),t=trById($('rTr').value);
  $('prev').innerHTML=`${$('rBill').value==='session'?'من كل حصة — ':''}المدفوع: <b>${money(amt)}</b> • حساب المدرب${t?' ('+esc(t.name)+')':''}: <b>${money(amt-a)}</b> • حساب الأكاديمية: <b>${money(a)}</b>`}
 /* ===== صور الطلاب (مضغوطة) ===== */
 let PH={};try{PH=JSON.parse(localStorage.getItem('idos_photos')||'{}')}catch(e){PH={}}
@@ -823,7 +824,7 @@ function saveStu(e){e.preventDefault();
  if($('rAcct').value==='academy')need.push(['rAcAmt','حصة الأكاديمية']);
  const miss=need.find(([id])=>String($(id).value).trim()==='');
  if(miss){$(miss[0]).focus();return toast('لازم تكتب: '+miss[1]+' (الصورة والتليفون وتاريخ الميلاد بس اختياري)','err')}
- const acct=$('rAcct').value,billing=$('rBill').value,amt=+$('rAmt').value||0,trainer=$('rTr').value,aa=acct==='academy'?(+$('rAcAmt').value||0):0;
+ const acct=$('rAcct').value,billing=$('rBill').value,amt=+$('rAmt').value||0,trainer=$('rTr').value,aa=+$('rAcAmt').value||0;
  if(amt<0||aa<0)return toast('مبلغ غير صحيح','err');if(amt>0&&aa>amt)return toast('حصة الأكاديمية أكبر من الاشتراك','err');
  const old=editing?stuById(editing):null,join=$('rJoin').value||(old&&old.join)||today();
  let h=old?(old.lvHist||[{d:old.join||today(),level:old.level}]):[{d:join,level:+level}];if(old&&old.level!==+level)h=[...h,{d:today(),level:+level}];
@@ -840,12 +841,12 @@ function saveStu(e){e.preventDefault();
   toast('تم التسجيل ✔')}
  applyPhoto(old?old.id:DB.students[DB.students.length-1].id);resetForm();commit()}
 function resetForm(){phNew=undefined;enTouched=false;showPh(null);$('phH').textContent='بتتضغط تلقائياً لحجم صغير جداً (حوالي 10 KB) عشان توفّر المساحة';editing=null;document.querySelector('#s-reg form').reset();$('rJoin').value=today();$('regT').textContent='طالب جديد';$('regB').textContent='💾 حفظ الطالب';onBill()}
-function editStu(id){const s=stuById(id);if(!s)return;closeAc();tab('reg');editing=id;$('rName').value=s.name;$('rAc').value=s.academy;$('rLv').value=s.level;$('rPhone').value=s.phone||'';$('rBirth').value=s.birth||'';$('rJoin').value=s.join||'';$('rAcct').value=s.acct||'academy';$('rBill').value=billOf(s);$('rTr').value=s.trainer||'';phNew=undefined;showPh(PH[id]||null);enTouched=!!s.nameEn;$('rNameEn').value=s.nameEn||enName(s.name);onBill();$('rAcAmt').value=s.acct==='academy'?acadAmtOf(s):'';calcPrev();$('regT').textContent='تعديل: '+s.name;$('regB').textContent='💾 حفظ التعديل';scrollTo({top:0,behavior:'smooth'})}
+function editStu(id){const s=stuById(id);if(!s)return;closeAc();tab('reg');editing=id;$('rName').value=s.name;$('rAc').value=s.academy;$('rLv').value=s.level;$('rPhone').value=s.phone||'';$('rBirth').value=s.birth||'';$('rJoin').value=s.join||'';$('rAcct').value=s.acct||'academy';$('rBill').value=billOf(s);$('rTr').value=s.trainer||'';phNew=undefined;showPh(PH[id]||null);enTouched=!!s.nameEn;$('rNameEn').value=s.nameEn||enName(s.name);onBill();$('rAcAmt').value=(s.acct==='academy'||acadAmtOf(s))?acadAmtOf(s):'';calcPrev();$('regT').textContent='تعديل: '+s.name;$('regB').textContent='💾 حفظ التعديل';scrollTo({top:0,behavior:'smooth'})}
 function delStu(id){const s=stuById(id);if(!s||!confirm(`حذف "${s.name}" مع حضوره وتقييماته؟ (دفعاته هتفضل)`))return;lg('del','الطلاب',`حذف الطالب ${s.name} — ${acName(s.academy)}`);delPhoto(id);DB.students=DB.students.filter(x=>x.id!==id);DB.dues=DB.dues.filter(d=>d.studentId!==id);for(const k in DB.att)DB.att[k].present=(DB.att[k].present||[]).filter(x=>x!==id);for(const k in DB.evals)delete DB.evals[k][id];if(editing===id)resetForm();commit()}
 const ageOf=b=>{if(!b)return'';const d=new Date(b),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))a--;return a};
 function renderStu(){const q=$('q').value.trim(),ac=$('fAc').value,lv=$('fLv').value,tr=$('fTr').value;
  const l=DB.students.filter(s=>(!ac||s.academy===ac)&&(!tr||s.trainer===tr)&&(lv===''||String(s.level)===lv)&&(!q||s.name.includes(q)||(s.phone||'').includes(q))).sort(byName);$('stuN').textContent=l.length;
- $('stuB').innerHTML=l.length?l.map((s,i)=>{const t=trById(s.trainer);return`<tr><td>${i+1}</td><td><div class="who">${avH(s)}<b>${esc(s.name)}</b></div></td><td><span class="bd g">${esc(acName(s.academy))}</span></td><td>${t?esc(t.name):'—'}</td><td><span class="bd">${lvN(s.level)}</span></td><td>${acB(s.acct)}</td><td>${biB(billOf(s))}</td><td>${s.acct==='academy'?money(acadAmtOf(s)):'—'}</td><td dir="ltr">${esc(s.phone)}</td><td>${esc(s.join||'')}</td><td>${ageOf(s.birth)}</td><td><button class="btn b-gold b-sm" onclick="idOpen('${s.id}')">🪪 كارت</button> <button class="btn b-ink b-sm" onclick="editStu('${s.id}')">تعديل</button> <button class="btn b-red b-sm" onclick="delStu('${s.id}')">حذف</button></td></tr>`}).join(''):'<tr><td colspan="12" class="empty">مفيش طلاب</td></tr>'}
+ $('stuB').innerHTML=l.length?l.map((s,i)=>{const t=trById(s.trainer);return`<tr><td>${i+1}</td><td><div class="who">${avH(s)}<b>${esc(s.name)}</b></div></td><td><span class="bd g">${esc(acName(s.academy))}</span></td><td>${t?esc(t.name):'—'}</td><td><span class="bd">${lvN(s.level)}</span></td><td>${acB(s.acct)}</td><td>${biB(billOf(s))}</td><td>${(s.acct==='academy'||acadAmtOf(s))?money(acadAmtOf(s)):'—'}</td><td dir="ltr">${esc(s.phone)}</td><td>${esc(s.join||'')}</td><td>${ageOf(s.birth)}</td><td><button class="btn b-gold b-sm" onclick="idOpen('${s.id}')">🪪 كارت</button> <button class="btn b-ink b-sm" onclick="editStu('${s.id}')">تعديل</button> <button class="btn b-red b-sm" onclick="delStu('${s.id}')">حذف</button></td></tr>`}).join(''):'<tr><td colspan="12" class="empty">مفيش طلاب</td></tr>'}
 
 /* ===== الحضور ===== */
 let sel=new Set();
@@ -869,8 +870,9 @@ function filtAtt(){const q=nrm($('aQ').value),cards=document.querySelectorAll('#
  if(q&&!shown){const ac=$('aAc').value,m=DB.students.filter(s=>s.academy!==ac&&q.split(' ').every(w=>nrm(s.name).includes(w))).sort(byName).slice(0,12);
   oth.innerHTML=m.length?`<div class="hint">مفيش في الأكاديمية دي — لقيته في أكاديمية تانية:</div>`+m.map(s=>`<button class="btn b-out b-sm" onclick="jumpAtt('${s.academy}')">${esc(s.name)} — ${esc(acName(s.academy))}</button>`).join(''):'<div class="hint">مفيش طالب بالاسم ده</div>'}}
 /* ===== تفاصيل كروت الرئيسية ===== */
-let hmKind='',hmAcF='';
-function hmDet(k,ac){hmKind=k;hmAcF=ac||'';$('hmMq').value='';$('hmM').classList.add('show');hmRender()}
+let hmKind='',hmAcF='',hmDate='';
+function hmSetDate(v){hmDate=v||'';hmRender()}
+function hmDet(k,ac){hmKind=k;hmAcF=ac||'';hmDate='';$('hmMq').value='';$('hmM').classList.add('show');hmRender()}
 function hmClose(){$('hmM').classList.remove('show')}
 function hmProf(id){hmClose();openProf(id)}
 function hmGo(t){hmClose();tab(t)}
@@ -890,12 +892,13 @@ function hmRender(){
   sum=`<button class="btn ${hmAcF?'b-out':'b-ink'} b-sm" onclick="hmAcSet('${hmAcF}')">الكل (${DB.students.length})</button>`+DB.academies.map(a=>({a,n:DB.students.filter(s=>s.academy===a.id).length})).filter(x=>x.n).map(x=>`<button class="btn ${hmAcF===x.a.id?'b-ink':'b-out'} b-sm" onclick="hmAcSet('${x.a.id}')">${esc(x.a.name)} (${x.n})</button>`).join('');
   h=l.length?l.map(s=>stRow(s)).join(''):EM}
  else if(hmKind==='att'){
-  const recs=DB.academies.map(a=>{const r=DB.att[td+'|'+a.id];if(!r)return null;const all=DB.students.filter(s=>s.academy===a.id).sort(byName),pr=new Set(r.present||[]);return{a,pres:all.filter(s=>pr.has(s.id)),abs:all.filter(s=>!pr.has(s.id))}}).filter(Boolean);
+  const dd=hmDate||td;
+  const recs=DB.academies.map(a=>{const r=DB.att[dd+'|'+a.id];if(!r)return null;const all=DB.students.filter(s=>s.academy===a.id).sort(byName),pr=new Set(r.present||[]);return{a,pres:all.filter(s=>pr.has(s.id)),abs:all.filter(s=>!pr.has(s.id))}}).filter(Boolean);
   const tp=recs.reduce((x,r)=>x+r.pres.length,0),tall=recs.reduce((x,r)=>x+r.pres.length+r.abs.length,0);
-  t='✅ حضور اليوم';sum=`<span>${esc(dayName(td))}</span><span>الحاضرين: <b>${tp}</b> من ${tall}</span>`;
+  t='📅 الحضور اليومي';sum=`<input type="date" id="hmD" value="${dd}" onchange="hmSetDate(this.value)" style="width:auto"><button class="btn b-out b-sm" onclick="hmSetDate('')">النهاردة</button><span>${esc(dayName(dd))}</span><span>الحاضرين: <b>${tp}</b> من ${tall}</span>`;
   h=recs.length?recs.map(r=>{const pp=r.pres.filter(s=>hit(s.name)),aa=r.abs.filter(s=>hit(s.name));if(q&&!pp.length&&!aa.length)return'';
    return`<h3>🏫 ${esc(r.a.name)} <span class="bd g">${r.pres.length} من ${r.pres.length+r.abs.length}</span></h3>`+(pp.length?pp.map(s=>stRow(s,'<span>✅</span>')).join(''):'<div class="empty" style="padding:12px">محدش حضر</div>')+(aa.length?`<details ${q?'open':''}><summary>❌ الغايبين <span class="bd r">${aa.length}</span></summary>${aa.map(s=>`<div class="li abs"><span>❌</span>${avH(s)}<b>${esc(s.name)}</b><span class="bd">${lvN(s.level)}</span></div>`).join('')}</details>`:'')}).join('')||EM
-   :`<div class="empty">لسه ماتسجلش حضور النهاردة<div class="acts" style="justify-content:center"><button class="btn b-gold" onclick="hmGo('att')">سجّل الحضور</button></div></div>`}
+   :`<div class="empty">مفيش حضور متسجل في اليوم ده${dd===td?`<div class="acts" style="justify-content:center"><button class="btn b-gold" onclick="hmGo('att')">سجّل الحضور</button></div>`:''}</div>`}
  else if(hmKind==='pay'){
   const l=P.filter(p=>hit(p.name));
   t=`💰 إيراد ${monthN(ym)}`;sum=`<span>الإجمالي: <b>${money(sm(l,p=>p.amount))}</b></span><span>${l.length} دفعة</span><span>للمدرب: <b>${money(sm(l,remOf))}</b></span><span>للأكاديمية: <b>${money(sm(l,p=>p.acad))}</b></span>`;
@@ -919,19 +922,19 @@ function bkClose(){$('bkM').classList.remove('show')}
 const bkIsAc=()=>$('bkAcct').value==='academy';
 function bkTargets(){const tr=$('bkTr').value,ac=bkIsAc();return DB.students.filter(s=>billOf(s)==='month'&&(!tr||s.trainer===tr)&&((s.acct==='academy')===ac))}
 function bkPrev(){const ac=bkIsAc(),l=bkTargets(),pv=$('bkP').value,sv=$('bkS').value;
- $('bkSW').style.display=ac?'':'none';
+ $('bkSL').textContent='4) حصة الأكاديمية (ج)'+(ac?' *':' (اختياري)');
  let h=l.length?`هيتطبق على <b>${l.length}</b> طالب (${ac?'تبع الأكاديمية':'برايفت'} — بالشهر)`:'مفيش طلاب بالشهر بالاختيار ده';
- if(l.length&&pv!==''&&+pv>0){if(!ac)h+=` • نصيب المدرب من كل طالب: <b>${money(+pv)}</b>`;else if(sv!==''&&+pv>=+sv)h+=` • نصيب المدرب من كل طالب: <b>${money(r2(pv-sv))}</b>`}
+ if(l.length&&pv!==''&&+pv>0&&+pv>=(+sv||0))h+=` • نصيب المدرب من كل طالب: <b>${money(r2(pv-(+sv||0)))}</b>`;
  $('bkV').innerHTML=h}
 function bkApply(){const ac=bkIsAc(),l=bkTargets(),pv=$('bkP').value,sv=$('bkS').value;
  if(!l.length)return toast('مفيش طلاب بالشهر بالاختيار ده','err');
  if(pv===''||(ac&&sv===''))return toast(ac?'اكتب الاشتراك الشهري وحصة الأكاديمية':'اكتب الاشتراك الشهري','err');
- const p=+pv,a=ac?+sv:0;if(!(p>0)||!(a>=0))return toast('مبلغ غير صحيح','err');
+ const p=+pv,a=+sv||0;if(!(p>0)||!(a>=0))return toast('مبلغ غير صحيح','err');
  if(a>p)return toast('حصة الأكاديمية أكبر من الاشتراك','err');
  const who=$('bkTr').value?((trById($('bkTr').value)||{}).name||'—'):'كل المدربين',ty=ac?'تبع الأكاديمية':'برايفت';
- if(!confirm(`هيتغيّر الاشتراك الشهري لـ ${l.length} طالب (${who} — ${ty}) إلى ${money(p)}${ac?`، وحصة الأكاديمية ${money(a)}`:''}. تكمل؟`))return;
- l.forEach(s=>{s.monthlyPrice=p;if(ac)s.acadAmt=a});
- lg('edit','الطلاب',`تعديل جماعي للاشتراك الشهري: ${who} — ${ty} — ${l.length} طالب — اشتراك ${money(p)}${ac?` وحصة الأكاديمية ${money(a)}`:''}`);
+ if(!confirm(`هيتغيّر الاشتراك الشهري لـ ${l.length} طالب (${who} — ${ty}) إلى ${money(p)}، وحصة الأكاديمية ${money(a)}. تكمل؟`))return;
+ l.forEach(s=>{s.monthlyPrice=p;s.acadAmt=a});
+ lg('edit','الطلاب',`تعديل جماعي للاشتراك الشهري: ${who} — ${ty} — ${l.length} طالب — اشتراك ${money(p)} وحصة الأكاديمية ${money(a)}`);
  bkClose();commit();toast(`تم تعديل ${l.length} طالب ✔`)}
 function jumpAtt(ac){$('aAc').value=ac;renderAtt()}
 function togAtt(id,el){sel.has(id)?sel.delete(id):sel.add(id);el.classList.toggle('on');updCnt()}
@@ -1154,7 +1157,7 @@ function renderProf(){const out=$('pfOut'),id=$('pfSt').value;
  const hist=ms.reverse().map(m=>{const t=calcStats(s,'month',m),pd=r2(DB.payments.filter(p=>p.studentId===s.id&&p.date.slice(0,7)===m).reduce((a,p)=>a+p.amount,0));return`<tr><td><b>${monthN(m)}</b></td><td>${t.present} / ${t.total}</td><td>${t.rate}%</td><td>${t.aTot??'—'}</td><td class="${pd?'pos':''}">${money(pd)}</td></tr>`}).join('');
  const lh=(s.lvHist&&s.lvHist.length?s.lvHist:[{d:s.join||'',level:s.level}]);
  out.innerHTML=`<div class="phead"><span class="av">${esc(ini(s.name))}</span><div><h2>${esc(s.name)}</h2><div style="margin-top:6px"><span class="bd g">${esc(acName(s.academy))}</span> <span class="bd">${lvN(s.level)}</span> ${subSt}</div></div>
-  <div class="pinfo"><div>بدأ معنا<b>${jd?dayName(jd):'—'}</b></div><div>مدة الانضمام<b>${mths} شهر</b></div><div>السن<b>${ageOf(s.birth)||'—'}</b></div><div>التليفون<b dir="ltr">${esc(s.phone||'—')}</b></div><div>المدرب<b>${tr?esc(tr.name):'—'}</b></div><div>الاشتراك<b>${billOf(s)==='month'?'شهري '+money(price):'بالحصة '+(price?money(price):'')}</b></div><div>حصة الأكاديمية<b>${s.acct==='academy'?money(acadAmtOf(s)):'برايفت'}</b></div><div>متأخرات مؤجلة<b>${owed?money(owed):'لا يوجد'}</b></div></div></div>
+  <div class="pinfo"><div>بدأ معنا<b>${jd?dayName(jd):'—'}</b></div><div>مدة الانضمام<b>${mths} شهر</b></div><div>السن<b>${ageOf(s.birth)||'—'}</b></div><div>التليفون<b dir="ltr">${esc(s.phone||'—')}</b></div><div>المدرب<b>${tr?esc(tr.name):'—'}</b></div><div>الاشتراك<b>${billOf(s)==='month'?'شهري '+money(price):'بالحصة '+(price?money(price):'')}</b></div><div>حصة الأكاديمية<b>${(s.acct==='academy'||acadAmtOf(s))?money(acadAmtOf(s)):'برايفت'}</b></div><div>متأخرات مؤجلة<b>${owed?money(owed):'لا يوجد'}</b></div></div></div>
  <div class="verdict">📅 الفترة: <b>${ptxt}</b> — الحضور <b>${st.rate}%</b> (${st.present} من ${st.total}) • ${v.cm} • الأداء: <b>${v.perf}</b> (متوسط ${st.aTot??'—'})<br>💡 ${v.n}</div>
  <div class="kpis"><div class="kpi"><span class="ki">✅</span><div class="v">${st.present}</div><div class="l">أيام الحضور</div></div><div class="kpi"><span class="ki">❌</span><div class="v">${st.absent}</div><div class="l">غياب</div></div><div class="kpi"><span class="ki">💵</span><div class="v">${money(paid)}</div><div class="l">المدفوع في الفترة</div></div><div class="kpi main"><span class="ki">⭐</span><div class="v">${st.aTot??'—'}</div><div class="l">متوسط التقييم الكلي</div></div></div>
  <div class="card"><h2>📅 أيام الحصص — ${ptxt}</h2>${st.ses.length?st.ses.map(x=>`<span class="dchip ${x.p?'y':'n'}">${sd(x.d)} ${x.p?'✔ حضر':'✖ غاب'}</span>`).join(''):'<div class="empty">مفيش حصص مسجلة في الفترة دي</div>'}</div>

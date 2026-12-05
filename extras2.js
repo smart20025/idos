@@ -151,7 +151,7 @@ function profilePages(s,mode,mo,pt,safe){
  const img=(u)=>u?`<div class="ra-im"><img src="${u}" alt=""></div>`:'<div class="empty" style="padding:10px">لا توجد بيانات</div>';
  const I=(l,v2)=>`<div><span>${l}</span><b>${v2}</b></div>`;
  const info=[I('بدأ معنا',jd?new Date(jd+'T00:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}):'—'),I('مدة الانضمام',mths+' شهر'),I('السن',ageOf(s.birth)||'—'),I('التليفون',esc(s.phone||'—')),
-  I('المدرب',tr?esc(tr.name):'—'),I('الاشتراك',billOf(s)==='month'?'شهري '+money(price):'بالحصة '+(price?money(price):'')),I('ربح الأكاديمية',s.acct==='academy'?money(acadAmtOf(s)):'برايفت'),I('متأخرات مؤجلة',owed?money(owed):'لا يوجد')].join('');
+  I('المدرب',tr?esc(tr.name):'—'),I('الاشتراك',billOf(s)==='month'?'شهري '+money(price):'بالحصة '+(price?money(price):'')),I('ربح الأكاديمية',(s.acct==='academy'||acadAmtOf(s))?money(acadAmtOf(s)):'برايفت'),I('متأخرات مؤجلة',owed?money(owed):'لا يوجد')].join('');
  const ses=s2.ses.slice(-60);
  const p1=`<div class="ra-b pf1">${x2Hero(s,pt,x2Ring(ov,v.perf,has),`<span>${subSt}</span>`)}
   <div class="pf-info">${info}</div>${x2Kp(s2)}
