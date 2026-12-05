@@ -427,6 +427,13 @@ tr:hover .av,.stu:hover .av,.li:hover .av{transform:scale(1.1) rotate(-4deg)}
 #aOther{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
 #aOther .hint{width:100%}
 #aOther button{cursor:pointer}
+.kpi.clk{cursor:pointer}.kpi.clk:active{transform:scale(.97)}
+.hm-s{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;color:var(--mut);font-size:13px}.hm-s b{color:var(--ink)}
+#hmMb h3{font-size:15px;margin:14px 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#hmMb details{margin:10px 0;border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+#hmMb summary{cursor:pointer;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0}
+#hmMb details .li{background:#f7f7fb}
+#hmMb .li.abs{opacity:.6}
 </style></head><body>
 <aside>
   <div class="brand"><img src="logo.png" alt="IDOS" onerror="this.style.display='none'"><b>منظمة إيدوس الدولية<br>للسوروبان</b><small>International Delta Organization for Soroban</small></div>
@@ -561,6 +568,7 @@ tr:hover .av,.stu:hover .av,.li:hover .av{transform:scale(1.1) rotate(-4deg)}
  <div class="grid" style="margin-top:14px"><div><label>الاسم بالإنجليزي</label><input id="idN" dir="ltr" oninput="idLive()"></div><div><label>الأكاديمية (إنجليزي)</label><input id="idA" dir="ltr" oninput="idLive()"></div><div><label>المدرب (إنجليزي)</label><input id="idT" dir="ltr" oninput="idLive()"></div></div>
  <div class="hint">الترجمة تلقائية وتقريبية، عدّل أي اسم وهيتحفظ للكارت.</div>
  <div class="acts"><button class="btn b-gold" onclick="idSave()">💾 حفظ الأسماء</button><button class="btn b-ink" onclick="idPrint()">🖨 طباعة</button><button class="btn b-out" onclick="idPdf()">📄 PDF</button><button class="btn b-out" onclick="closeId()">إغلاق</button></div></div></div>
+<div class="modal" id="hmM" onclick="if(event.target===this)hmClose()"><div class="box" style="width:min(780px,100%)"><h2 id="hmMt" style="margin-bottom:10px"></h2><div id="hmMs" class="hm-s"></div><input type="search" id="hmMq" placeholder="🔍 ابحث بالاسم..." autocomplete="off" oninput="hmRender()" style="width:100%;margin-bottom:12px"><div id="hmMb"></div><div class="acts"><button class="btn b-out" onclick="hmClose()">إغلاق</button></div></div></div>
 <div class="modal" id="acM" onclick="if(event.target===this)closeAc()"><div class="box"><h2 style="margin-bottom:12px">🏫 إدارة الأكاديميات</h2>
  <div class="wa" style="margin-bottom:14px"><input id="newAc" placeholder="اسم أكاديمية جديدة" onkeydown="if(event.key==='Enter')addAc()"><button style="width:auto;padding:0 18px;font:inherit" onclick="addAc()">إضافة</button></div>
  <div id="acL"></div><div class="acts"><button class="btn b-out" onclick="closeAc()">إغلاق</button></div></div></div>
@@ -846,6 +854,51 @@ function filtAtt(){const q=nrm($('aQ').value),cards=document.querySelectorAll('#
  oth.innerHTML='';
  if(q&&!shown){const ac=$('aAc').value,m=DB.students.filter(s=>s.academy!==ac&&q.split(' ').every(w=>nrm(s.name).includes(w))).sort(byName).slice(0,12);
   oth.innerHTML=m.length?`<div class="hint">مفيش في الأكاديمية دي — لقيته في أكاديمية تانية:</div>`+m.map(s=>`<button class="btn b-out b-sm" onclick="jumpAtt('${s.academy}')">${esc(s.name)} — ${esc(acName(s.academy))}</button>`).join(''):'<div class="hint">مفيش طالب بالاسم ده</div>'}}
+/* ===== تفاصيل كروت الرئيسية ===== */
+let hmKind='',hmAcF='';
+function hmDet(k,ac){hmKind=k;hmAcF=ac||'';$('hmMq').value='';$('hmM').classList.add('show');hmRender()}
+function hmClose(){$('hmM').classList.remove('show')}
+function hmProf(id){hmClose();openProf(id)}
+function hmGo(t){hmClose();tab(t)}
+function hmAcSet(id){hmAcF=hmAcF===id?'':id;hmRender()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('hmM'))hmClose()});
+function hmRender(){
+ const q=nrm($('hmMq').value),ym=today().slice(0,7),td=today(),hit=n=>!q||q.split(' ').every(w=>nrm(n).includes(w)),EM='<div class="empty">مفيش نتائج</div>';
+ const stRow=(s,mk)=>`<div class="li">${mk||''}${avH(s)}<b>${esc(s.name)}</b><span class="bd g">${esc(acName(s.academy))}</span><span class="bd">${lvN(s.level)}</span>${s.trainer?`<span class="bd b">${esc(trNameOf(s))}</span>`:''}${s.phone?`<span class="hint" dir="ltr">${esc(s.phone)}</span>`:''}<button class="btn b-out b-sm" onclick="hmProf('${s.id}')">ملف</button></div>`;
+ const pRow=(p,amt)=>`<div class="li"><span class="bd">${esc(p.date)}</span><b>${esc(p.name)}</b><span class="bd g">${esc(p.acName)}</span>${p.note?`<span class="hint">${esc(p.note)}</span>`:''}<span class="bd">${money(amt)}</span></div>`;
+ const P=DB.payments.filter(p=>p.date.slice(0,7)===ym).sort((a,b)=>b.date.localeCompare(a.date)),sm=(a,b)=>r2(a.reduce((x,p)=>x+b(p),0));
+ const grp=(rows,keyF,valF,empt)=>{const m={};rows.forEach(p=>{(m[keyF(p)]=m[keyF(p)]||[]).push(p)});const ks=Object.keys(m).sort((a,b)=>sm(m[b],valF)-sm(m[a],valF));
+  return ks.length?ks.map(k=>`<details ${(q||ks.length===1)?'open':''}><summary>${esc(k)} <span class="bd">${money(sm(m[k],valF))}</span><span class="hint">${m[k].length} دفعة</span></summary>${m[k].map(p=>pRow(p,valF(p))).join('')}</details>`).join(''):(empt||EM)};
+ let t='',sum='',h='';
+ if(hmKind==='stu'){
+  const l=DB.students.filter(s=>(!hmAcF||s.academy===hmAcF)&&hit(s.name)).sort(byName);
+  t=`👥 الطلاب (${l.length})`;
+  sum=`<button class="btn ${hmAcF?'b-out':'b-ink'} b-sm" onclick="hmAcSet('${hmAcF}')">الكل (${DB.students.length})</button>`+DB.academies.map(a=>({a,n:DB.students.filter(s=>s.academy===a.id).length})).filter(x=>x.n).map(x=>`<button class="btn ${hmAcF===x.a.id?'b-ink':'b-out'} b-sm" onclick="hmAcSet('${x.a.id}')">${esc(x.a.name)} (${x.n})</button>`).join('');
+  h=l.length?l.map(s=>stRow(s)).join(''):EM}
+ else if(hmKind==='att'){
+  const recs=DB.academies.map(a=>{const r=DB.att[td+'|'+a.id];if(!r)return null;const all=DB.students.filter(s=>s.academy===a.id).sort(byName),pr=new Set(r.present||[]);return{a,pres:all.filter(s=>pr.has(s.id)),abs:all.filter(s=>!pr.has(s.id))}}).filter(Boolean);
+  const tp=recs.reduce((x,r)=>x+r.pres.length,0),tall=recs.reduce((x,r)=>x+r.pres.length+r.abs.length,0);
+  t='✅ حضور اليوم';sum=`<span>${esc(dayName(td))}</span><span>الحاضرين: <b>${tp}</b> من ${tall}</span>`;
+  h=recs.length?recs.map(r=>{const pp=r.pres.filter(s=>hit(s.name)),aa=r.abs.filter(s=>hit(s.name));if(q&&!pp.length&&!aa.length)return'';
+   return`<h3>🏫 ${esc(r.a.name)} <span class="bd g">${r.pres.length} من ${r.pres.length+r.abs.length}</span></h3>`+(pp.length?pp.map(s=>stRow(s,'<span>✅</span>')).join(''):'<div class="empty" style="padding:12px">محدش حضر</div>')+(aa.length?`<details ${q?'open':''}><summary>❌ الغايبين <span class="bd r">${aa.length}</span></summary>${aa.map(s=>`<div class="li abs"><span>❌</span>${avH(s)}<b>${esc(s.name)}</b><span class="bd">${lvN(s.level)}</span></div>`).join('')}</details>`:'')}).join('')||EM
+   :`<div class="empty">لسه ماتسجلش حضور النهاردة<div class="acts" style="justify-content:center"><button class="btn b-gold" onclick="hmGo('att')">سجّل الحضور</button></div></div>`}
+ else if(hmKind==='pay'){
+  const l=P.filter(p=>hit(p.name));
+  t=`💰 إيراد ${monthN(ym)}`;sum=`<span>الإجمالي: <b>${money(sm(l,p=>p.amount))}</b></span><span>${l.length} دفعة</span><span>للمدرب: <b>${money(sm(l,remOf))}</b></span><span>للأكاديمية: <b>${money(sm(l,p=>p.acad))}</b></span>`;
+  h=l.length?l.map(p=>pRow(p,p.amount)).join(''):EM}
+ else if(hmKind==='tr'){
+  const l=P.filter(p=>hit(p.name)||hit(p.trName||''));
+  t='🎓 مستحقات المدربين';sum=`<span>${esc(monthN(ym))}</span><span>الإجمالي: <b>${money(sm(l,remOf))}</b></span>`;
+  h=grp(l,p=>p.trName||'بدون مدرب',remOf)}
+ else if(hmKind==='ac'){
+  const l=P.filter(p=>(+p.acad||0)>0&&(hit(p.name)||hit(p.acName||'')));
+  t='🏫 ربح الأكاديمية';sum=`<span>${esc(monthN(ym))}</span><span>الإجمالي: <b>${money(sm(l,p=>p.acad))}</b></span>`;
+  h=grp(l,p=>p.acName||'—',p=>p.acad)}
+ else if(hmKind==='due'){
+  const l=DB.dues.map(d=>({d,s:stuById(d.studentId)})).filter(x=>x.s&&hit(x.s.name)).sort((a,b)=>b.d.amount-a.d.amount);
+  t=`⏳ اشتراكات مؤجلة (${l.length})`;sum=`<span>الإجمالي: <b>${money(sm(l,x=>x.d.amount))}</b></span><button class="btn b-gold b-sm" onclick="hmGo('due')">فتح تبويب المؤجلات</button>`;
+  h=l.length?l.map(({d,s})=>`<div class="li">${avH(s)}<b>${esc(s.name)}</b><span class="bd g">${esc(acName(s.academy))}</span><span class="bd">${esc(d.ym)}</span>${d.remind?`<span class="hint">تذكير: ${esc(d.remind)}</span>`:''}${d.note?`<span class="hint">${esc(d.note)}</span>`:''}<span class="bd r">${money(d.amount)}</span><button class="btn b-out b-sm" onclick="hmProf('${s.id}')">ملف</button></div>`).join(''):EM}
+ $('hmMt').textContent=t;$('hmMs').innerHTML=sum;$('hmMb').innerHTML=h}
 function jumpAtt(ac){$('aAc').value=ac;renderAtt()}
 function togAtt(id,el){sel.has(id)?sel.delete(id):sel.add(id);el.classList.toggle('on');updCnt()}
 function updCnt(){$('aC').textContent=sel.size;let s=0;document.querySelectorAll('#aList .stu.on').forEach(e=>{if(e.querySelector('.dfc:checked'))return;const i=e.querySelector('input.amt');if(i)s+=+i.value||0});$('aM').textContent=r2(s)}
@@ -931,16 +984,16 @@ function renderDue(){const L=DB.dues.filter(d=>stuById(d.studentId)).sort((a,b)=
 /* ===== الرئيسية ===== */
 function renderHome(){const ym=today().slice(0,7),P=DB.payments.filter(p=>p.date.slice(0,7)===ym),T=r2(P.reduce((a,p)=>a+p.amount,0)),A=r2(P.reduce((a,p)=>a+(p.acad||0),0));
  const ta=Object.keys(DB.att).filter(k=>k.startsWith(today()+'|')).reduce((a,k)=>a+(DB.att[k].present||[]).length,0),pend=r2(DB.dues.reduce((a,d)=>a+d.amount,0));
- const it=[['👥','الطلاب',DB.students.length],['✅','حضور اليوم',ta],['💰','إيراد الشهر',money(T)],['🎓','حساب المدرب',money(T-A)],['🏫','حساب الأكاديمية',money(A)],['⏳','اشتراكات مؤجلة',money(pend)]];
- $('hmK').innerHTML=it.map(([i,l,v],n)=>`<div class="kpi ${n===3?'main':''}" style="animation-delay:${n*60}ms"><span class="ki">${i}</span><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+ const it=[['👥','الطلاب',DB.students.length,'stu'],['✅','حضور اليوم',ta,'att'],['💰','إيراد الشهر',money(T),'pay'],['🎓','حساب المدرب',money(T-A),'tr'],['🏫','حساب الأكاديمية',money(A),'ac'],['⏳','اشتراكات مؤجلة',money(pend),'due']];
+ $('hmK').innerHTML=it.map(([i,l,v,k],n)=>`<div class="kpi clk ${n===3?'main':''}" role="button" tabindex="0" title="اضغط للتفاصيل" onclick="hmDet('${k}')" onkeydown="if(event.key==='Enter')hmDet('${k}')" style="animation-delay:${n*60}ms"><span class="ki">${i}</span><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
  $('hmAl').innerHTML=alertsHTML(6);
  const top=DB.students.map(s=>({s,t:calcStats(s,'month',ym)})).filter(x=>x.t.aTot!=null).sort((a,b)=>b.t.aTot-a.t.aTot).slice(0,5),md=['🥇','🥈','🥉','4','5'];
- $('hmTop').innerHTML=top.length?top.map((x,i)=>`<div class="li"><span>${md[i]}</span><b>${esc(x.s.name)}</b><span class="bd g">${esc(acName(x.s.academy))}</span><span class="bd">${x.t.aTot}</span></div>`).join(''):'<div class="empty">لسه مفيش تقييمات الشهر ده</div>';
+ $('hmTop').innerHTML=top.length?top.map((x,i)=>`<div class="li" style="cursor:pointer" onclick="openProf('${x.s.id}')"><span>${md[i]}</span><b>${esc(x.s.name)}</b><span class="bd g">${esc(acName(x.s.academy))}</span><span class="bd">${x.t.aTot}</span></div>`).join(''):'<div class="empty">لسه مفيش تقييمات الشهر ده</div>';
  const labs=[],tv=[],mv=[];for(let i=5;i>=0;i--){const d=new Date(new Date().getFullYear(),new Date().getMonth()-i,1),m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),pp=DB.payments.filter(p=>p.date.slice(0,7)===m);labs.push(d.toLocaleDateString('ar-EG',{month:'short'}));tv.push(r2(pp.reduce((a,p)=>a+p.amount,0)));mv.push(r2(pp.reduce((a,p)=>a+remOf(p),0)))}
  Chart.defaults.font.family='IBM Plex Sans Arabic';
  mk('hmRev',{type:'bar',data:{labels:labs,datasets:[{label:'الإجمالي',data:tv,backgroundColor:'#a5b4fc',borderRadius:8},{label:'حساب المدرب',data:mv,backgroundColor:'#10b981',borderRadius:8}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
- const ac=DB.academies.map(a=>[a.name,DB.students.filter(s=>s.academy===a.id).length]).filter(x=>x[1]);
- mk('hmAc',{type:'doughnut',data:{labels:ac.map(x=>x[0]),datasets:[{data:ac.map(x=>x[1]),backgroundColor:['#6366f1','#0ea5e9','#10b981','#f59e0b','#ec4899','#8b5cf6','#14b8a6','#f97316'],borderColor:'#fff',borderWidth:4}]},options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom'}}}})}
+ const ac=DB.academies.map(a=>[a.name,DB.students.filter(s=>s.academy===a.id).length,a.id]).filter(x=>x[1]);
+ mk('hmAc',{type:'doughnut',data:{labels:ac.map(x=>x[0]),datasets:[{data:ac.map(x=>x[1]),backgroundColor:['#6366f1','#0ea5e9','#10b981','#f59e0b','#ec4899','#8b5cf6','#14b8a6','#f97316'],borderColor:'#fff',borderWidth:4}]},options:{maintainAspectRatio:false,cutout:'62%',onClick:(e,els)=>{if(els.length)hmDet('stu',ac[els[0].index][2])},onHover:(e,els)=>{e.native.target.style.cursor=els.length?'pointer':''},plugins:{legend:{position:'bottom'}}}});if($('hmM').classList.contains('show'))hmRender()}
 
 /* ===== التحليل ===== */
 const SPM=4,charts={};

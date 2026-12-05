@@ -53,18 +53,19 @@ buildNav=function(){
 renderHome=function(){
  const ym=today().slice(0,7),P=DB.payments.filter(p=>p.date.slice(0,7)===ym),T=r2(P.reduce((a,p)=>a+p.amount,0)),A=r2(P.reduce((a,p)=>a+(p.acad||0),0));
  const ta=Object.keys(DB.att).filter(k=>k.startsWith(today()+'|')).reduce((a,k)=>a+(DB.att[k].present||[]).length,0),pend=r2(DB.dues.reduce((a,d)=>a+d.amount,0));
- const it=[['👥','الطلاب',DB.students.length],['✅','حضور اليوم',ta],['💰','إيراد الشهر',money(T)],['🏫','ربح الأكاديمية (الشهر)',money(A)],['🎓','مستحقات المدربين',money(T-A)],['⏳','اشتراكات مؤجلة',money(pend)]];
- $('hmK').innerHTML=it.map(([i,l,v],n)=>`<div class="kpi ${n===3?'main':''}" style="animation-delay:${n*60}ms"><span class="ki">${i}</span><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+ const it=[['👥','الطلاب',DB.students.length,'stu'],['✅','حضور اليوم',ta,'att'],['💰','إيراد الشهر',money(T),'pay'],['🏫','ربح الأكاديمية (الشهر)',money(A),'ac'],['🎓','مستحقات المدربين',money(T-A),'tr'],['⏳','اشتراكات مؤجلة',money(pend),'due']];
+ $('hmK').innerHTML=it.map(([i,l,v,k],n)=>`<div class="kpi clk ${n===3?'main':''}" role="button" tabindex="0" title="اضغط للتفاصيل" onclick="hmDet('${k}')" onkeydown="if(event.key==='Enter')hmDet('${k}')" style="animation-delay:${n*60}ms"><span class="ki">${i}</span><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
  $('hmAl').innerHTML=alertsHTML(6);
  const top=DB.students.map(s=>({s,t:calcStats(s,'month',ym)})).filter(x=>x.t.aTot!=null).sort((a,b)=>b.t.aTot-a.t.aTot).slice(0,5),md=['🥇','🥈','🥉','4','5'];
- $('hmTop').innerHTML=top.length?top.map((x,i)=>`<div class="li"><span>${md[i]}</span><b>${esc(x.s.name)}</b><span class="bd g">${esc(acName(x.s.academy))}</span><span class="bd">${x.t.aTot}</span></div>`).join(''):'<div class="empty">لسه مفيش تقييمات الشهر ده</div>';
+ $('hmTop').innerHTML=top.length?top.map((x,i)=>`<div class="li" style="cursor:pointer" onclick="openProf('${x.s.id}')"><span>${md[i]}</span><b>${esc(x.s.name)}</b><span class="bd g">${esc(acName(x.s.academy))}</span><span class="bd">${x.t.aTot}</span></div>`).join(''):'<div class="empty">لسه مفيش تقييمات الشهر ده</div>';
  const labs=[],tv=[],av=[],mv=[];
  for(let i=5;i>=0;i--){const d=new Date(new Date().getFullYear(),new Date().getMonth()-i,1),m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),pp=DB.payments.filter(p=>p.date.slice(0,7)===m);
   labs.push(d.toLocaleDateString('ar-EG',{month:'short'}));tv.push(r2(pp.reduce((a,p)=>a+p.amount,0)));av.push(r2(pp.reduce((a,p)=>a+(p.acad||0),0)));mv.push(r2(pp.reduce((a,p)=>a+remOf(p),0)))}
  Chart.defaults.font.family='IBM Plex Sans Arabic';
  mk('hmRev',{type:'bar',data:{labels:labs,datasets:[{label:'الإجمالي',data:tv,backgroundColor:'#c7d2fe',borderRadius:8},{label:'ربح الأكاديمية',data:av,backgroundColor:'#6366f1',borderRadius:8},{label:'مستحقات المدربين',data:mv,backgroundColor:'#10b981',borderRadius:8}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
- const ac=DB.academies.map(a=>[a.name,DB.students.filter(s=>s.academy===a.id).length]).filter(x=>x[1]);
- mk('hmAc',{type:'doughnut',data:{labels:ac.map(x=>x[0]),datasets:[{data:ac.map(x=>x[1]),backgroundColor:['#6366f1','#0ea5e9','#10b981','#f59e0b','#ec4899','#8b5cf6','#14b8a6','#f97316'],borderColor:'#fff',borderWidth:4}]},options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom'}}}})};
+ const ac=DB.academies.map(a=>[a.name,DB.students.filter(s=>s.academy===a.id).length,a.id]).filter(x=>x[1]);
+ mk('hmAc',{type:'doughnut',data:{labels:ac.map(x=>x[0]),datasets:[{data:ac.map(x=>x[1]),backgroundColor:['#6366f1','#0ea5e9','#10b981','#f59e0b','#ec4899','#8b5cf6','#14b8a6','#f97316'],borderColor:'#fff',borderWidth:4}]},options:{maintainAspectRatio:false,cutout:'62%',onClick:(e,els)=>{if(els.length)hmDet('stu',ac[els[0].index][2])},onHover:(e,els)=>{e.native.target.style.cursor=els.length?'pointer':''},plugins:{legend:{position:'bottom'}}}});
+ if($('hmM')&&$('hmM').classList.contains('show'))hmRender()};
 
 renderAcc=function(){
  const all=$('cAll').checked,m=$('cMo').value,t=$('cType').value,trf=$('cTr').value,inR=d=>all||d.slice(0,7)===m,kd=p=>p.kind||'month';
