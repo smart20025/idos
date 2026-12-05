@@ -421,6 +421,12 @@ tr:hover .av,.stu:hover .av,.li:hover .av{transform:scale(1.1) rotate(-4deg)}
 .idp.one{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16mm}.idp.one>div{display:flex;flex-direction:column;align-items:center;gap:3mm}.idcap{font:600 3.2mm 'IBM Plex Sans Arabic',sans-serif;letter-spacing:.8mm;color:#8a8574}
 #pdfStage .idp{width:794px;height:1122px}
 @media print{body.pr-rep .idp{direction:ltr;width:210mm;height:296.6mm}}
+.a-search{position:relative;margin-top:14px}
+.a-search input{width:100%;padding:12px 14px;font-size:15px}
+.a-sc{display:block;margin-top:6px;font-size:12px;color:var(--mut)}
+#aOther{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+#aOther .hint{width:100%}
+#aOther button{cursor:pointer}
 </style></head><body>
 <aside>
   <div class="brand"><img src="logo.png" alt="IDOS" onerror="this.style.display='none'"><b>منظمة إيدوس الدولية<br>للسوروبان</b><small>International Delta Organization for Soroban</small></div>
@@ -467,6 +473,8 @@ tr:hover .av,.stu:hover .av,.li:hover .av{transform:scale(1.1) rotate(-4deg)}
   <div id="aSt"></div>
   <div style="margin-top:14px"><span class="cnt">الحاضرين: <span id="aC">0</span> / <span id="aT">0</span></span><span class="cnt">مبالغ مدفوعة: <span id="aM">0</span> ج</span></div>
   <div class="hint" style="margin-top:8px">لو الطالب مش هيدفع النهاردة علّم على "⏳ مؤجل" — هيحضر عادي وهيظهرلك تنبيه في تبويب المؤجلات.</div>
+  <div class="a-search"><input type="search" id="aQ" placeholder="🔍 ابحث باسم الطالب..." autocomplete="off" oninput="filtAtt()"><span class="a-sc" id="aQc"></span></div>
+  <div id="aOther"></div>
   <div class="stg" id="aList"></div>
   <div class="acts"><button class="btn b-ink" onclick="attAll(true)">تحديد الكل</button><button class="btn b-out" onclick="attAll(false)">إلغاء الكل</button><button class="btn b-gold" onclick="saveAtt()">💾 حفظ الحضور</button><button class="btn b-red" id="aDel" style="display:none" onclick="delAtt()">🗑 مسح حضور اليوم</button></div></div>
 </section>
@@ -830,10 +838,18 @@ function renderAtt(){const date=$('aDate').value,ac=$('aAc').value,box=$('aList'
    ex=(pt>0&&!du)?`<div class="amt-row pos">✔ اشتراك ${ym} مدفوع بالكامل: ${money(pt)}</div>`:`<div class="amt-row"><div class="hint">اشتراك ${ym}${pt>0?` — مدفوع <b class="pos">${money(pt)}</b>`:''}${du?` — <b class="neg">متبقي ${money(du.amount)}</b>`:''}</div><input class="amt" type="number" min="0" step="any" value="${du?du.amount:(monthlyPriceOf(s)||'')}" onclick="event.stopPropagation()" oninput="updCnt()"><label class="dfr" onclick="event.stopPropagation()"><input type="checkbox" class="dfc" ${du?'checked':''} onclick="event.stopPropagation()" onchange="updCnt()"> ⏳ مؤجل (هيدفع بعدين)</label></div>`}
   const old=DB.dues.filter(d=>d.studentId===s.id&&d.ym!==ym),ot=r2(old.reduce((a,d)=>a+d.amount,0));
   return`<div class="stu ${sel.has(s.id)?'on':''}" data-id="${s.id}" onclick="togAtt('${s.id}',this)"><span class="av">${esc(ini(s.name))}</span><div><b>${esc(s.name)}</b><div class="hint">${lvN(s.level)} • ${se?'بالحصة':'بالشهر'}${s.trainer?' • '+esc(trNameOf(s)):''}</div></div>${old.length?`<div class="hint neg" style="width:100%">⏳ عليه متأخرات ${money(ot)} (حصّلها من المؤجلات)</div>`:''}${ex}</div>`}).join(''):'<div class="empty" style="grid-column:1/-1">مفيش طلاب</div>';
- $('aT').textContent=l.length;updCnt()}
+ $('aT').textContent=l.length;updCnt();filtAtt()}
+function nrm(t){return String(t||'').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()}
+function filtAtt(){const q=nrm($('aQ').value),cards=document.querySelectorAll('#aList .stu'),oth=$('aOther');let shown=0;
+ cards.forEach(e=>{const n=nrm((e.querySelector('b')||{}).textContent),ok=!q||q.split(' ').every(w=>n.includes(w));e.style.display=ok?'':'none';if(ok)shown++});
+ $('aQc').textContent=q?`ظهر ${shown} من ${cards.length}`:'';
+ oth.innerHTML='';
+ if(q&&!shown){const ac=$('aAc').value,m=DB.students.filter(s=>s.academy!==ac&&q.split(' ').every(w=>nrm(s.name).includes(w))).sort(byName).slice(0,12);
+  oth.innerHTML=m.length?`<div class="hint">مفيش في الأكاديمية دي — لقيته في أكاديمية تانية:</div>`+m.map(s=>`<button class="btn b-out b-sm" onclick="jumpAtt('${s.academy}')">${esc(s.name)} — ${esc(acName(s.academy))}</button>`).join(''):'<div class="hint">مفيش طالب بالاسم ده</div>'}}
+function jumpAtt(ac){$('aAc').value=ac;renderAtt()}
 function togAtt(id,el){sel.has(id)?sel.delete(id):sel.add(id);el.classList.toggle('on');updCnt()}
 function updCnt(){$('aC').textContent=sel.size;let s=0;document.querySelectorAll('#aList .stu.on').forEach(e=>{if(e.querySelector('.dfc:checked'))return;const i=e.querySelector('input.amt');if(i)s+=+i.value||0});$('aM').textContent=r2(s)}
-function attAll(on){document.querySelectorAll('#aList .stu').forEach(e=>{e.classList.toggle('on',on);on?sel.add(e.dataset.id):sel.delete(e.dataset.id)});updCnt()}
+function attAll(on){document.querySelectorAll('#aList .stu').forEach(e=>{if(e.style.display==='none')return;e.classList.toggle('on',on);on?sel.add(e.dataset.id):sel.delete(e.dataset.id)});updCnt()}
 function saveAtt(){const date=$('aDate').value,ac=$('aAc').value;if(!date||!ac)return toast('اختار اليوم والأكاديمية','err');
  const ym=date.slice(0,7),am={},df={};document.querySelectorAll('#aList .stu.on').forEach(e=>{const i=e.querySelector('input.amt');if(i){am[e.dataset.id]=+i.value||0;df[e.dataset.id]=!!e.querySelector('.dfc:checked')}});
  const key=date+'|'+ac,existed=!!DB.att[key];DB.att[key]={present:[...sel]};
