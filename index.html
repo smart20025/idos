@@ -434,6 +434,8 @@ tr:hover .av,.stu:hover .av,.li:hover .av{transform:scale(1.1) rotate(-4deg)}
 #hmMb summary{cursor:pointer;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:4px 0}
 #hmMb details .li{background:#f7f7fb}
 #hmMb .li.abs{opacity:.6}
+.bk-in{width:120px;padding:7px 10px}
+#bkB tr.bk-ch{background:#fff7d6}
 </style></head><body>
 <aside>
   <div class="brand"><img src="logo.png" alt="IDOS" onerror="this.style.display='none'"><b>منظمة إيدوس الدولية<br>للسوروبان</b><small>International Delta Organization for Soroban</small></div>
@@ -452,26 +454,26 @@ tr:hover .av,.stu:hover .av,.li:hover .av{transform:scale(1.1) rotate(-4deg)}
 <section id="s-reg" class="sec"><h1 class="pt">تسجيل الطلاب</h1>
  <div class="card"><h2 id="regT">طالب جديد</h2>
   <form onsubmit="saveStu(event)"><div class="grid">
-   <div><label>اسم الطالب *</label><input id="rName" oninput="autoEn()"></div>
-   <div><label>الاسم بالإنجليزي (للكارت)</label><input id="rNameEn" dir="ltr" placeholder="بيتكتب تلقائياً وتقدر تعدله" oninput="enTouched=true"></div>
-   <div><label>الأكاديمية *</label><div class="wa"><select id="rAc"></select><button type="button" onclick="openAc()">＋</button></div></div>
-   <div><label>المدرب (بياخد الباقي)</label><div class="wa"><select id="rTr" onchange="calcPrev()"></select><button type="button" onclick="openTr()">＋</button></div></div>
-   <div><label>الليفل *</label><select id="rLv"></select></div>
+   <div><label>اسم الطالب *</label><input id="rName" required oninput="autoEn()"></div>
+   <div><label>الاسم بالإنجليزي (للكارت) *</label><input id="rNameEn" required dir="ltr" placeholder="بيتكتب تلقائياً وتقدر تعدله" oninput="enTouched=true"></div>
+   <div><label>الأكاديمية *</label><div class="wa"><select id="rAc" required></select><button type="button" onclick="openAc()">＋</button></div></div>
+   <div><label>المدرب (بياخد الباقي) *</label><div class="wa"><select id="rTr" required onchange="calcPrev()"></select><button type="button" onclick="openTr()">＋</button></div></div>
+   <div><label>الليفل *</label><select id="rLv" required></select></div>
    <div style="grid-column:1/-1"><label>صورة الطالب (اختياري)</label><div class="phrow"><div class="phprev" id="phPrev">📷</div><div><input type="file" id="phFile" accept="image/*" hidden onchange="onPhoto(this)"><button type="button" class="btn b-out b-sm" onclick="$('phFile').click()">📷 اختيار / تصوير صورة</button> <button type="button" class="btn b-red b-sm" id="phDel" style="display:none" onclick="clearPhoto()">إزالة الصورة</button><div class="hint" id="phH">بتتضغط تلقائياً لحجم صغير جداً (حوالي 10 KB) عشان توفّر المساحة</div></div></div></div>
-   <div><label>التليفون (واتساب)</label><input id="rPhone" type="tel"></div>
-   <div><label>تاريخ الميلاد</label><input id="rBirth" type="date"></div>
-   <div><label>تاريخ الانضمام</label><input id="rJoin" type="date"></div>
-   <div><label>نوع الحساب</label><select id="rAcct" onchange="calcPrev()"><option value="academy">تبع الأكاديمية</option><option value="private">برايفت</option></select></div>
-   <div><label>طريقة الدفع</label><select id="rBill" onchange="onBill()"><option value="month">بالشهر</option><option value="session">بالحصة</option></select></div>
-   <div><label id="amtL">الاشتراك الشهري</label><input id="rAmt" type="number" min="0" step="any" oninput="calcPrev()"><div class="hint" id="amtH"></div></div>
-   <div><label id="acAmtL">حصة الأكاديمية من الاشتراك (ج)</label><input id="rAcAmt" type="number" min="0" step="any" oninput="calcPrev()"><div class="hint">اكتب اللي الأكاديمية هتاخده، والباقي بيروح للمدرب</div></div>
+   <div><label>التليفون (واتساب) (اختياري)</label><input id="rPhone" type="tel"></div>
+   <div><label>تاريخ الميلاد (اختياري)</label><input id="rBirth" type="date"></div>
+   <div><label>تاريخ الانضمام *</label><input id="rJoin" type="date" required></div>
+   <div><label>نوع الحساب *</label><select id="rAcct" onchange="calcPrev()"><option value="academy">تبع الأكاديمية</option><option value="private">برايفت</option></select></div>
+   <div><label>طريقة الدفع *</label><select id="rBill" onchange="onBill()"><option value="month">بالشهر</option><option value="session">بالحصة</option></select></div>
+   <div><label id="amtL">الاشتراك الشهري *</label><input id="rAmt" required type="number" min="0" step="any" oninput="calcPrev()"><div class="hint" id="amtH"></div></div>
+   <div><label id="acAmtL">حصة الأكاديمية من الاشتراك (ج) *</label><input id="rAcAmt" required type="number" min="0" step="any" oninput="calcPrev()"><div class="hint">اكتب اللي الأكاديمية هتاخده، والباقي بيروح للمدرب</div></div>
    <div id="rPayW"><label>أول اشتراك</label><select id="rPay"><option value="paid">مدفوع دلوقتي</option><option value="defer">مؤجل (هيدفع بعدين)</option></select></div>
    <div style="display:flex;align-items:flex-end"><div class="prev" id="prev"></div></div>
   </div>
   <div class="acts"><button class="btn b-gold" id="regB">💾 حفظ الطالب</button><button type="button" class="btn b-out" onclick="resetForm()">جديد</button></div></form></div>
  <div class="card"><h2>الطلاب المسجلين <span class="bd" id="stuN">0</span></h2>
   <div class="grid" style="margin-bottom:12px"><input id="q" placeholder="🔍 بحث بالاسم أو التليفون" oninput="renderStu()"><select id="fAc" onchange="renderStu()"></select><select id="fTr" onchange="renderStu()"></select><select id="fLv" onchange="renderStu()"></select></div>
-  <div class="acts" style="margin:0 0 12px"><button class="btn b-ink b-sm" onclick="idPrintList(stuList())">🪪 طباعة كروت المعروضين</button><button class="btn b-out b-sm" onclick="idPdfList(stuList())">📄 PDF كروت المعروضين</button></div>
+  <div class="acts" style="margin:0 0 12px"><button class="btn b-gold b-sm" onclick="bkOpen()">✏️ تعديل الاشتراك الشهري للكل</button><button class="btn b-ink b-sm" onclick="idPrintList(stuList())">🪪 طباعة كروت المعروضين</button><button class="btn b-out b-sm" onclick="idPdfList(stuList())">📄 PDF كروت المعروضين</button></div>
   <div class="tw"><table><thead><tr><th>#</th><th>الطالب</th><th>الأكاديمية</th><th>المدرب</th><th>الليفل</th><th>الحساب</th><th>الدفع</th><th>حصة الأكاديمية</th><th>التليفون</th><th>الانضمام</th><th>السن</th><th></th></tr></thead><tbody id="stuB"></tbody></table></div></div>
 </section>
 
@@ -569,6 +571,12 @@ tr:hover .av,.stu:hover .av,.li:hover .av{transform:scale(1.1) rotate(-4deg)}
  <div class="hint">الترجمة تلقائية وتقريبية، عدّل أي اسم وهيتحفظ للكارت.</div>
  <div class="acts"><button class="btn b-gold" onclick="idSave()">💾 حفظ الأسماء</button><button class="btn b-ink" onclick="idPrint()">🖨 طباعة</button><button class="btn b-out" onclick="idPdf()">📄 PDF</button><button class="btn b-out" onclick="closeId()">إغلاق</button></div></div></div>
 <div class="modal" id="hmM" onclick="if(event.target===this)hmClose()"><div class="box" style="width:min(780px,100%)"><h2 id="hmMt" style="margin-bottom:10px"></h2><div id="hmMs" class="hm-s"></div><input type="search" id="hmMq" placeholder="🔍 ابحث بالاسم..." autocomplete="off" oninput="hmRender()" style="width:100%;margin-bottom:12px"><div id="hmMb"></div><div class="acts"><button class="btn b-out" onclick="hmClose()">إغلاق</button></div></div></div>
+<div class="modal" id="bkM" onclick="if(event.target===this)bkClose()"><div class="box" style="width:min(900px,100%)"><h2 style="margin-bottom:6px">✏️ تعديل الاشتراك الشهري للكل</h2>
+ <div class="hint" style="margin-bottom:12px">غيّر الرقم قدّام أي طالب، أو اكتب رقم واحد وطبّقه على كل الظاهرين. التعديل بيمشي من هنا ورايح، والدفعات والمؤجلات اللي اتسجلت قبل كده مش بتتغير. الطلاب اللي بالحصة مش ظاهرين هنا.</div>
+ <div class="grid" style="margin-bottom:10px"><select id="bkAc" onchange="bkRender()"></select><input id="bkQ" type="search" placeholder="🔍 بحث بالاسم" oninput="bkRender()"><div class="wa"><input id="bkAll" type="number" min="0" step="any" placeholder="رقم واحد للظاهرين"><button type="button" onclick="bkApplyAll()">تطبيق</button></div></div>
+ <label class="dfr" style="margin-bottom:10px"><input type="checkbox" id="bkMiss" onchange="bkRender()"> اللي اشتراكهم الشهري لسه مش مكتوب بس <b id="bkMn"></b></label>
+ <div class="tw"><table><thead><tr><th>#</th><th>الطالب</th><th>الأكاديمية</th><th>الحالي</th><th>الجديد</th><th>حصة الأكاديمية</th><th>نصيب المدرب</th></tr></thead><tbody id="bkB"></tbody></table></div>
+ <div class="acts"><span class="cnt">اتغيّر: <b id="bkC">0</b></span><button class="btn b-gold" onclick="bkSave()">💾 حفظ التعديلات</button><button class="btn b-out" onclick="bkClose()">إغلاق</button></div></div></div>
 <div class="modal" id="acM" onclick="if(event.target===this)closeAc()"><div class="box"><h2 style="margin-bottom:12px">🏫 إدارة الأكاديميات</h2>
  <div class="wa" style="margin-bottom:14px"><input id="newAc" placeholder="اسم أكاديمية جديدة" onkeydown="if(event.key==='Enter')addAc()"><button style="width:auto;padding:0 18px;font:inherit" onclick="addAc()">إضافة</button></div>
  <div id="acL"></div><div class="acts"><button class="btn b-out" onclick="closeAc()">إغلاق</button></div></div></div>
@@ -666,7 +674,7 @@ function fillSel(){
  const L=p=>`<option value="">${p}</option>`+LV.map(l=>`<option value="${l}">${lvN(l)}</option>`).join('');
  const S=DB.students.slice().sort(byName).map(s=>`<option value="${s.id}">${esc(s.name)} — ${esc(acName(s.academy))}</option>`).join('');
  const keep=(id,h)=>{const e=$(id),v=e.value;e.innerHTML=h;if([...e.options].some(o=>o.value===v))e.value=v};
- keep('rAc',A('-- اختر --'));keep('rTr',T('-- بدون مدرب --'));keep('rLv',L('-- اختر --'));keep('fAc',A('كل الأكاديميات'));keep('fTr',T('كل المدربين'));keep('fLv',L('كل الليفلات'));
+ keep('rAc',A('-- اختر --'));keep('rTr',T('-- اختر المدرب --'));keep('rLv',L('-- اختر --'));keep('fAc',A('كل الأكاديميات'));keep('fTr',T('كل المدربين'));keep('fLv',L('كل الليفلات'));
  keep('aAc',A('-- اختر --'));keep('anAc',A('كل الأكاديميات'));keep('anTr',T('كل المدربين'));keep('pfAc',A('كل الأكاديميات'));keep('cTr',T('كل المدربين'));
  keep('sStu',`<option value="">— اختر طالب —</option>`+S);
  keep('sItem',DB.items.map(i=>`<option value="${i.id}">${esc(i.name)} (متاح ${i.stock})</option>`).join(''));
@@ -705,7 +713,7 @@ function cleanAuto(ac,ym){const ids=new Set(DB.students.filter(s=>s.academy===ac
  DB.dues=DB.dues.filter(d=>!(d.auto&&ids.has(d.studentId)&&d.ym===ym&&!attendedIn(d.studentId,ym)))}
 function mkPay(st,amt,date,note,kind,id,forYm){const t=trById(st.trainer),aa=st.acct==='academy'?acadAmtOf(st):0,base=kind==='month'?monthlyPriceOf(st):(st.sessionPrice||0);
  return{id:id||uid(),date,forYm:forYm||date.slice(0,7),studentId:st.id,name:st.name,acId:st.academy,acName:acName(st.academy),acct:st.acct,kind,amount:r2(amt),acad:acadCalc(amt,aa,base),acadAmt:aa,base,trId:t?t.id:'',trName:t?t.name:'',note:note||''}}
-function onBill(){const b=$('rBill').value;$('amtL').textContent=b==='month'?'الاشتراك الشهري':'سعر الحصة المعتاد (اختياري)';$('acAmtL').textContent=b==='month'?'حصة الأكاديمية من الاشتراك (ج)':'حصة الأكاديمية من كل حصة (ج)';$('amtH').textContent=b==='month'?'بيتسجل لشهر الانضمام ويتجدد مع أول حضور في كل شهر':'بيظهر جاهز وقت الحضور';$('rPayW').style.display=(b==='month'&&!editing)?'':'none';if(editing){const s=stuById(editing);$('rAmt').value=b==='month'?(monthlyPriceOf(s)||''):(s.sessionPrice||'')}calcPrev()}
+function onBill(){const b=$('rBill').value;$('amtL').textContent=b==='month'?'الاشتراك الشهري *':'سعر الحصة المعتاد (اختياري)';$('rAmt').required=b==='month';$('acAmtL').textContent=b==='month'?'حصة الأكاديمية من الاشتراك (ج) *':'حصة الأكاديمية من كل حصة (ج) *';$('amtH').textContent=b==='month'?'بيتسجل لشهر الانضمام ويتجدد مع أول حضور في كل شهر':'بيظهر جاهز وقت الحضور';$('rPayW').style.display=(b==='month'&&!editing)?'':'none';if(editing){const s=stuById(editing);$('rAmt').value=b==='month'?(monthlyPriceOf(s)||''):(s.sessionPrice||'')}calcPrev()}
 function calcPrev(){const amt=+$('rAmt').value||0,priv=$('rAcct').value!=='academy',aEl=$('rAcAmt');aEl.disabled=priv;if(priv)aEl.value='';
  const aa=priv?0:(+aEl.value||0),a=acadCalc(amt,aa,amt),t=trById($('rTr').value);
  $('prev').innerHTML=`${$('rBill').value==='session'?'من كل حصة — ':''}المدفوع: <b>${money(amt)}</b> • حساب المدرب${t?' ('+esc(t.name)+')':''}: <b>${money(amt-a)}</b> • حساب الأكاديمية: <b>${money(a)}</b>`}
@@ -808,7 +816,11 @@ function stuList(){const q=$('q').value.trim(),ac=$('fAc').value,lv=$('fLv').val
 
 function saveStu(e){e.preventDefault();
  const name=$('rName').value.trim(),academy=$('rAc').value,level=$('rLv').value;
- if(!name||!academy||level==='')return toast('الاسم والأكاديمية والليفل لازم يتسجلوا','err');
+ const need=[['rName','اسم الطالب'],['rNameEn','الاسم بالإنجليزي'],['rAc','الأكاديمية'],['rTr','المدرب'],['rLv','الليفل'],['rJoin','تاريخ الانضمام'],['rAcct','نوع الحساب'],['rBill','طريقة الدفع']];
+ if($('rBill').value==='month')need.push(['rAmt','الاشتراك الشهري']);
+ if($('rAcct').value==='academy')need.push(['rAcAmt','حصة الأكاديمية']);
+ const miss=need.find(([id])=>String($(id).value).trim()==='');
+ if(miss){$(miss[0]).focus();return toast('لازم تكتب: '+miss[1]+' (الصورة والتليفون وتاريخ الميلاد بس اختياري)','err')}
  const acct=$('rAcct').value,billing=$('rBill').value,amt=+$('rAmt').value||0,trainer=$('rTr').value,aa=acct==='academy'?(+$('rAcAmt').value||0):0;
  if(amt<0||aa<0)return toast('مبلغ غير صحيح','err');if(amt>0&&aa>amt)return toast('حصة الأكاديمية أكبر من الاشتراك','err');
  const old=editing?stuById(editing):null,join=$('rJoin').value||(old&&old.join)||today();
@@ -899,6 +911,30 @@ function hmRender(){
   t=`⏳ اشتراكات مؤجلة (${l.length})`;sum=`<span>الإجمالي: <b>${money(sm(l,x=>x.d.amount))}</b></span><button class="btn b-gold b-sm" onclick="hmGo('due')">فتح تبويب المؤجلات</button>`;
   h=l.length?l.map(({d,s})=>`<div class="li">${avH(s)}<b>${esc(s.name)}</b><span class="bd g">${esc(acName(s.academy))}</span><span class="bd">${esc(d.ym)}</span>${d.remind?`<span class="hint">تذكير: ${esc(d.remind)}</span>`:''}${d.note?`<span class="hint">${esc(d.note)}</span>`:''}<span class="bd r">${money(d.amount)}</span><button class="btn b-out b-sm" onclick="hmProf('${s.id}')">ملف</button></div>`).join(''):EM}
  $('hmMt').textContent=t;$('hmMs').innerHTML=sum;$('hmMb').innerHTML=h}
+/* ===== تعديل الاشتراك الشهري بالجملة ===== */
+let bkEdits=new Map();
+function bkOpen(){bkEdits=new Map();$('bkQ').value='';$('bkAll').value='';$('bkMiss').checked=false;$('bkAc').innerHTML='<option value="">كل الأكاديميات</option>'+DB.academies.slice().sort(byName).map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');$('bkM').classList.add('show');bkRender()}
+function bkClose(){$('bkM').classList.remove('show')}
+function bkBase(){const ac=$('bkAc').value,q=nrm($('bkQ').value);return DB.students.filter(s=>billOf(s)==='month'&&(!ac||s.academy===ac)&&(!q||q.split(' ').every(w=>nrm(s.name).includes(w)))).sort(byName)}
+function bkList(){const l=bkBase();return $('bkMiss').checked?l.filter(s=>!monthlyPriceOf(s)):l}
+function bkChanged(){const out=[];bkEdits.forEach((v,id)=>{const s=stuById(id);if(!s||v==='')return;const n=+v;if(n!==monthlyPriceOf(s))out.push([s,n])});return out}
+function bkCnt(){$('bkC').textContent=bkChanged().length}
+/* حصة الأكاديمية والمدرب بعد السعر الجديد: المبلغ الثابت المسجّل، وإلا النسبة القديمة */
+function bkShare(s,price){return s.acct!=='academy'?0:(s.acadAmt!=null?+s.acadAmt:r2(price*ACADEMY_SHARE))}
+function bkTr(s,price){return price>0?money(Math.max(0,r2(price-bkShare(s,price)))):'—'}
+function bkRender(){const l=bkList(),miss=bkBase().filter(s=>!monthlyPriceOf(s)).length;$('bkMn').textContent=miss?`(${miss})`:'';
+ $('bkB').innerHTML=l.length?l.map((s,i)=>{const cur=monthlyPriceOf(s),has=bkEdits.has(s.id),v=has?bkEdits.get(s.id):(cur||''),np=v===''?cur:+v,ch=has&&v!==''&&+v!==cur;
+  return`<tr id="bkr_${s.id}" class="${ch?'bk-ch':''}"><td>${i+1}</td><td><div class="who">${avH(s)}<b>${esc(s.name)}</b></div></td><td>${esc(acName(s.academy))}</td><td>${cur?money(cur):'<span class="hint">مش مكتوب</span>'}</td><td><input class="bk-in" type="number" min="0" step="any" value="${v}" placeholder="اكتب الاشتراك" oninput="bkSet('${s.id}',this.value)"></td><td>${s.acct==='academy'?money(bkShare(s,np)):'—'}</td><td id="bkt_${s.id}">${bkTr(s,np)}</td></tr>`}).join(''):'<tr><td colspan="7" class="empty">مفيش طلاب بالشهر</td></tr>';
+ bkCnt()}
+function bkSet(id,v){bkEdits.set(id,v);const s=stuById(id),r=$('bkr_'+id);if(!s)return;const cur=monthlyPriceOf(s);if(r)r.classList.toggle('bk-ch',v!==''&&+v!==cur);const t=$('bkt_'+id);if(t)t.textContent=bkTr(s,v===''?cur:+v);bkCnt()}
+function bkApplyAll(){const v=$('bkAll').value;if(v===''||+v<0)return toast('اكتب الرقم الأول','err');bkList().forEach(s=>bkEdits.set(s.id,v));bkRender()}
+function bkSave(){const ch=bkChanged();if(!ch.length)return toast('مفيش تعديلات','err');
+ const bad=ch.filter(([s,n])=>!(n>=0)||(s.acct==='academy'&&s.acadAmt!=null&&n>0&&+s.acadAmt>n));
+ if(bad.length)return toast(`${bad.length} طالب الرقم عنده غلط أو أقل من حصة الأكاديمية (مثلاً ${bad[0][0].name})`,'err');
+ if(!confirm(`هيتغيّر الاشتراك الشهري لـ ${ch.length} طالب. تكمل؟`))return;
+ ch.forEach(([s,n])=>{s.monthlyPrice=n});
+ lg('edit','الطلاب',`تعديل الاشتراك الشهري لـ ${ch.length} طالب بالجملة`+(ch.length<=8?': '+ch.map(([s,n])=>`${s.name} ← ${money(n)}`).join('، '):''));
+ bkClose();commit();toast(`تم تعديل ${ch.length} طالب ✔`)}
 function jumpAtt(ac){$('aAc').value=ac;renderAtt()}
 function togAtt(id,el){sel.has(id)?sel.delete(id):sel.add(id);el.classList.toggle('on');updCnt()}
 function updCnt(){$('aC').textContent=sel.size;let s=0;document.querySelectorAll('#aList .stu.on').forEach(e=>{if(e.querySelector('.dfc:checked'))return;const i=e.querySelector('input.amt');if(i)s+=+i.value||0});$('aM').textContent=r2(s)}
